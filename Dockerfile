@@ -3,7 +3,6 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS builder
 
-ARG ENVIRONMENT
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 
 # Disable Python downloads, because we want to use the existing system interpreter across both images.
@@ -18,12 +17,12 @@ WORKDIR /code
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
-    uv sync --locked --no-install-project $([ "$ENVIRONMENT" = "local" ] && echo "" || echo "--no-dev")
+    uv sync --locked --no-install-project --no-dev
 
 COPY . /code
 
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked $([ "$ENVIRONMENT" = "local" ] && echo "" || echo "--no-dev")
+    uv sync --locked --no-dev
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -43,8 +42,6 @@ COPY --from=builder --chown=$UID:$GID /code /code
 
 WORKDIR /code
 
-ARG ENVIRONMENT
-ENV ENVIRONMENT=${ENVIRONMENT}
 ENV PATH="/usr/local/bin:${PATH}" PYTHONPATH="/code" PYTHONUNBUFFERED=1
 
 # Switch to `non-root` user
