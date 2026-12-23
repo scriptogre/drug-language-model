@@ -1,6 +1,10 @@
 services:
   fastapi:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - ENVIRONMENT=local
     env_file: .env
     environment:
       POSTGRES_HOST: postgres
