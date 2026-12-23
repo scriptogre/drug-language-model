@@ -1,10 +1,6 @@
 services:
   fastapi:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        - ENVIRONMENT=production
+    build: .
     expose: [8000]
     env_file: .env
     environment:
